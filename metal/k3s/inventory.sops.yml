@@ -1,0 +1,36 @@
+k3s_cluster:
+    children:
+        server:
+            hosts:
+                10.0.0.200: null
+        agent:
+            hosts:
+                10.0.0.201: null
+    vars:
+        ansible_port: ENC[AES256_GCM,data:OZs=,iv:nrCyZqWoRRCIOJt6T1sN2mu/eqHmJChnAjuNuteol+A=,tag:fdTfJConm+QjMyil7EukKA==,type:int]
+        ansible_user: ENC[AES256_GCM,data:IhzcK9Y4,iv:yazzY8uYCJ+5y2p434D5BVW2H7+k0gRBiAbdQP19+Eg=,tag:iisJCOivgguI9arsotEZ6w==,type:str]
+        ansible_ssh_private_key_file: ENC[AES256_GCM,data:rlla4hU1nTufwQXvSzk=,iv:qsd9IdWmVvwaMmuGtPXJT7aXnPV75z2MdA/GZa3Jhbk=,tag:VBur9dfkpMp4CAHLr3DbcA==,type:str]
+        become: ENC[AES256_GCM,data:GCh/pQ==,iv:m7I3BVCcjoWT94g9JRt4MjbvoGumQ+9YO5SR0u/RxwA=,tag:0Zt1H32eQdzEdkmJNrq9TQ==,type:bool]
+        ansible_become_method: ENC[AES256_GCM,data:TJYsYw==,iv:TOf8TCMluORnqyW5omSI/sUK9lDK0JHjFvf5+foDasQ=,tag:U1/QM+V/vXuffY1WPHagdQ==,type:str]
+        k3s_version: ENC[AES256_GCM,data:Dc4Mm9WCCXoSR81e,iv:uINMqxoKPhQeyZDMse5JOlPN3xxKuxkIo9ZKiksja14=,tag:ar/0cGgSNlCiD00vFCkLCQ==,type:str]
+        token: ENC[AES256_GCM,data:SDVVxIFaSrp/iBclSv6H2m6dtC4x6qhwBnkm38iboF3OdIEY7G4KDSjadwXgq27CxJ3+0XCtiF8IrX5FTgr1C/9giziD1ODVfX1JcjDReTLHaCKhNawqGQ==,iv:ewCOKX9uY7cxyafg8CmucIWDU0NIkUbDKGBqnHLnW84=,tag:R8FuKPZm3jbbk1UN6+S4vQ==,type:str]
+        api_endpoint: ENC[AES256_GCM,data:i5g+Q1FOXqqmGawwUbuqiMr1Jz4vyCEBVeCovtIBm8crab2azzLX2L9j3AskcPkaH9al9EqW8K8KiY548UFMeNLTi7ok0gr2zfoX1ZyK/Bvxew==,iv:9FL1VN6XnIINE4NXoKe9QaUuH+QaIy3HmhNzm0NrCII=,tag:xvmLl2FX0SoDRcAdg32JSA==,type:str]
+        server_config_yaml: ENC[AES256_GCM,data:heFYUPySTFrS6xdBBuwtfT5V07R9QgN/hbLjf1mCjLH0VJI=,iv:57iCrgSv4KUMgulAjKbBifTId12tPeYP27+o5bVWofE=,tag:NQ1cpCyncM6l8Rmd37D6pg==,type:str]
+sops:
+    lastmodified: "2026-03-18T04:15:36Z"
+    mac: ENC[AES256_GCM,data:1jwvcizInILWRjfTniMr5cuy+uGjW+Xby64+XRFm9X6Z6Z7k8n9wnUPP4bPLEuQ4ktysJMOe9ifXtDWEZuO/wT5vaTSfcRdvkhsO/H15GDNjH81eRbQ6w2yhfxDFwyqd7gZPcXMpkutoJimV0t/1Lu327rT2AZkTN37cxQi05Mw=,iv:2Lz13M04fd1LdFZ8yENyYHBxzo911jIg+glE3kzhJXg=,tag:cNtHgYG/GlEkufV/KJj+3g==,type:str]
+    pgp:
+        - created_at: "2026-03-18T04:15:36Z"
+          enc: |-
+            -----BEGIN PGP MESSAGE-----
+
+            hF4Drti3Uh53xz4SAQdAnPtA4XrXnbqpc+8xYMUZVi2fQ2eaUUNcS8bYNTHbKmEw
+            +PC+BkTDByfM8GUK1Zo84PG22w2ps/0+XwRqCTcny5ajgrKsuNtjZChP/dCJE8tO
+            1GgBCQIQT9wSILa5MfSaeVGgKLapO9M3LEtp4T08wMS7Vwm8286tQYTPmnhlbvUf
+            ygsXiiJVeYj60PQjCXl3moRncVNHePuw8JFlNfqb2kHvOcinUivGJ6gXeKPgGIzU
+            QMIb4P1Jkvi7Jw==
+            =iB73
+            -----END PGP MESSAGE-----
+          fp: 8152E60988488774
+    unencrypted_suffix: _unencrypted
+    version: 3.12.1

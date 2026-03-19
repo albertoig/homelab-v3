@@ -1,0 +1,122 @@
+apiVersion: kro.run/v1alpha1
+kind: ResourceGraphDefinition
+metadata:
+  name: metallb
+spec:
+  schema:
+    apiVersion: v1alpha1
+    kind: MetalLB
+    spec:
+      namespace: string | default="metallb-system"
+      ipRange: string | required=true
+    status:
+      helmRepositoryReady: ${metalLBHelmRepository.status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')}
+      helmChartReady: ${metalLBHelmChart.status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')}
+      helmReleaseReady: ${metalLBHelmRelease.status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')}
+      iPAddressPoolReady: ${has(metalLBIPAddressPool.status) && has(metalLBIPAddressPool.status.availableIPv4) && metalLBIPAddressPool.status.availableIPv4 > 0}
+      # L2AdvertisementReady: ${metalLBL2Advertisement.status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')}
+      ready: ${has(metalLBIPAddressPool.status) && has(metalLBIPAddressPool.status.availableIPv4) && metalLBIPAddressPool.status.availableIPv4 > 0}
+  resources:
+
+    - id: metalLBHelmRepository
+      readyWhen:
+        - "${has(metalLBHelmRepository.status) && has(metalLBHelmRepository.status.conditions) && metalLBHelmRepository.status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')}"
+      template:
+        apiVersion: source.toolkit.fluxcd.io/v1
+        kind: HelmRepository
+        metadata:
+          name: metallb
+          namespace: flux-system
+        spec:
+          url: https://metallb.github.io/metallb
+          interval: 5m
+
+    - id: metalLBHelmChart
+      readyWhen:
+        - "${has(metalLBHelmChart.status) && has(metalLBHelmChart.status.conditions) && metalLBHelmChart.status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')}"
+      template:
+        apiVersion: source.toolkit.fluxcd.io/v1
+        kind: HelmChart
+        metadata:
+          name: metallb
+          namespace: flux-system
+        spec:
+          chart: metallb
+          version: "v0.15.3"
+          sourceRef:
+            kind: HelmRepository
+            name: ${metalLBHelmRepository.metadata.name}
+          interval: 5m
+          reconcileStrategy: ChartVersion
+
+    - id: metalLBHelmRelease
+      readyWhen:
+        - "${has(metalLBHelmRelease.status) && has(metalLBHelmRelease.status.conditions) && metalLBHelmRelease.status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')}"
+      template:
+        apiVersion: helm.toolkit.fluxcd.io/v2
+        kind: HelmRelease
+        metadata:
+          name: metallb
+          namespace: ${schema.spec.namespace}
+        spec:
+          interval: 5m
+          chartRef:
+            kind: HelmChart
+            name: ${metalLBHelmChart.metadata.name}
+            namespace: flux-system
+          install:
+            crds: CreateReplace
+            createNamespace: true
+            remediation:
+              retries: 3
+          upgrade:
+            crds: CreateReplace
+            remediation:
+              retries: 3
+              remediateLastFailure: true
+          values:
+            # Set the log level for MetalLB components
+            logLevel: info
+            # Configure the frr (Free Range Routing) container for BGP mode
+            frr:
+              enabled: false
+            # Enable Prometheus metrics
+            prometheus:
+              enabled: true
+              namespace: ""
+            # Speaker configuration
+            speaker:
+              tolerateMaster: true
+              nodeSelector:
+                kubernetes.io/os: linux
+            # Controller configuration
+            controller:
+              nodeSelector:
+                kubernetes.io/os: linux
+
+    - id: metalLBIPAddressPool
+      readyWhen:
+        - "${has(metalLBIPAddressPool.status) && has(metalLBIPAddressPool.status.availableIPv4) && metalLBIPAddressPool.status.availableIPv4 > 0}"
+      template:
+        apiVersion: metallb.io/v1beta1
+        kind: IPAddressPool
+        metadata:
+          name: default-ip-pool
+          namespace: ${schema.spec.namespace}
+        spec:
+          addresses:
+            - ${schema.spec.ipRange}
+          autoAssign: true
+
+    - id: metalLBL2Advertisement
+      readyWhen:
+        - "${has(metalLBL2Advertisement.metadata) && has(metalLBL2Advertisement.metadata.uid)}"
+      template:
+        apiVersion: metallb.io/v1beta1
+        kind: L2Advertisement
+        metadata:
+          name: default-l2-advertisement
+          namespace: ${schema.spec.namespace}
+        spec:
+          ipAddressPools:
+            - ${metalLBIPAddressPool.metadata.name}

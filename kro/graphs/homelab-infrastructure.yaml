@@ -1,0 +1,30 @@
+---
+apiVersion: kro.run/v1alpha1
+kind: ResourceGraphDefinition
+metadata:
+  name: homelab-infrastructure
+  namespace: default
+  labels:
+    app.kubernetes.io/name: homelab-infrastructure
+    app.kubernetes.io/part-of: homelab
+spec:
+  schema:
+    apiVersion: v1alpha1
+    kind: HomeLab
+
+    spec:
+      name: string | default="homelab"
+      ipRange: string | required=true
+
+  # Resource templates - the actual resources to deploy
+  resources:
+    - id: metallb
+      template:
+        apiVersion: kro.run/v1alpha1
+        kind: MetalLB
+        metadata:
+          name: ${schema.spec.name}-metallb
+        spec:
+          ipRange: ${schema.spec.ipRange}
+      readyWhen:
+        - ${metallb.status.iPAddressPoolReady == true}

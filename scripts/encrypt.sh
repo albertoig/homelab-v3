@@ -1,0 +1,1 @@
+sops -e metal/k3s/inventory.yml > metal/k3s/inventory.sops.yml

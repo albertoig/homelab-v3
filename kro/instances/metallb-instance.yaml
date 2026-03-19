@@ -1,0 +1,8 @@
+apiVersion: kro.run/v1alpha1
+kind: HomeLab
+metadata:
+  name: homelab
+  namespace: default
+spec:
+  name: homelab
+  ipRange: "10.0.0.150-10.0.0.160"
